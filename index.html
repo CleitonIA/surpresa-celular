@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05061a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-fullscreen">
+  <meta name="apple-mobile-web-app-title" content="Surpresa">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <title>Murilo: A Jornada pelo Chevette</title>
+  <link rel="stylesheet" href="style.css?v=27">
+</head>
+<body>
+  <div id="wrap">
+    <!-- Resolução interna 320x240 (estilo 16 bits), ampliada via CSS -->
+    <canvas id="game" width="320" height="240"></canvas>
+
+    <div id="screens">
+      <!-- MENU PRINCIPAL -->
+      <section id="scr-menu" class="screen active">
+        <h1 class="title">
+          <span class="t-main" data-text="MURILO">MURILO</span>
+          <small class="t-sub"><i>A JORNADA PELO</i> <b>CHEVETTE</b></small>
+        </h1>
+        <nav class="menu">
+          <button data-action="new">NOVO JOGO</button>
+          <button data-action="continue" id="btn-continue">CONTINUAR</button>
+          <button data-action="trophies" id="btn-trophies" hidden>🏆 TROFÉUS</button>
+          <button data-action="options">OPÇÕES</button>
+          <button data-action="credits">CRÉDITOS</button>
+        </nav>
+        <p class="hint key-only">SETAS / WASD: DIRIGIR &nbsp;·&nbsp; ESPAÇO: NITRO &nbsp;·&nbsp; E / SHIFT: ITEM &nbsp;·&nbsp; ESC: PAUSA</p>
+        <p class="hint touch-only">USE OS BOTÕES NA TELA PARA DIRIGIR &nbsp;·&nbsp; N2O: NITRO &nbsp;·&nbsp; II: PAUSA</p>
+      </section>
+
+      <!-- CAMPEONATO: seleção das 4 etapas -->
+      <section id="scr-campaign" class="screen panel">
+        <h2>CAMPEONATO</h2>
+        <p class="money">SALDO: <span id="camp-money">$ 0</span></p>
+        <div id="camp-cards" class="cards"></div>
+        <p class="msg" id="camp-msg"></p>
+        <nav class="menu row">
+          <button data-action="garage" data-from="campaign">🔧 OFICINA</button>
+          <button data-action="menu">MENU PRINCIPAL</button>
+        </nav>
+      </section>
+
+      <!-- OFICINA: melhorias do carro -->
+      <section id="scr-garage" class="screen panel">
+        <div class="gar-head">
+          <h2>🔧 OFICINA</h2>
+          <p class="money">SALDO: <span id="gar-money">$ 0</span></p>
+        </div>
+        <div class="gar-top">
+          <div class="gar-show"><canvas id="gar-preview" width="200" height="104"></canvas><span id="gar-model" class="gar-model"></span></div>
+          <div id="gar-stats" class="gar-stats"></div>
+        </div>
+        <div id="gar-rec" class="gar-rec"></div>
+        <div id="gar-list" class="upgrades"></div>
+        <p class="msg" id="gar-msg"></p>
+        <nav class="menu row gar-nav">
+          <button data-action="customize">🎨 PERSONALIZAR CARRO</button>
+          <button data-action="garage-back">VOLTAR</button>
+        </nav>
+      </section>
+
+      <!-- PERSONALIZAR CARRO -->
+      <section id="scr-custom" class="screen panel">
+        <h2>PERSONALIZAR CARRO</h2>
+        <div class="cust-wrap">
+          <div class="cust-side">
+            <div class="cust-show"><canvas id="cust-preview" width="240" height="160"></canvas><span id="cust-model" class="cust-model"></span></div>
+            <div id="cust-next" class="cust-next"></div>
+          </div>
+          <div id="cust-opts" class="cust-opts"></div>
+        </div>
+        <nav class="menu row cust-nav">
+          <button data-action="cust-random">🎲 ALEATÓRIO</button>
+          <button data-action="cust-done">PRONTO</button>
+        </nav>
+      </section>
+
+      <!-- ETAPA: 3 corridas -->
+      <section id="scr-stage" class="screen panel">
+        <div class="stage-head">
+          <img id="stage-portrait" class="portrait" alt="">
+          <div>
+            <h2 id="stage-title"></h2>
+            <p class="sub" id="stage-sub"></p>
+          </div>
+        </div>
+        <nav class="menu races" id="stage-races"></nav>
+        <nav class="menu"><button data-action="campaign">VOLTAR</button></nav>
+      </section>
+
+      <!-- PREPARAÇÃO DA CORRIDA -->
+      <section id="scr-prerace" class="screen panel">
+        <p class="sub" id="pre-stage"></p>
+        <div class="versus">
+          <div class="vs-side"><img id="pre-p1" class="portrait" alt=""><span>MURILO</span></div>
+          <span class="vs">VS</span>
+          <div class="vs-side"><img id="pre-p2" class="portrait" alt=""><span id="pre-rival"></span></div>
+        </div>
+        <h2 id="pre-track"></h2>
+        <p class="sub" id="pre-desc"></p>
+        <p class="info" id="pre-info"></p>
+        <div class="pre-car res-wrap" id="pre-car"></div>
+        <p class="tip" id="pre-tip"></p>
+        <nav class="menu">
+          <button data-action="go">LARGAR!</button>
+          <div class="row">
+            <button data-action="garage" data-from="prerace">🔧 OFICINA</button>
+            <button data-action="stage-back">VOLTAR</button>
+          </div>
+        </nav>
+      </section>
+
+      <!-- DIÁLOGO -->
+      <section id="scr-dialogue" class="screen">
+        <img id="dlg-left" class="dlg-actor left" alt="">
+        <img id="dlg-right" class="dlg-actor right" alt="">
+        <div class="dlg-box">
+          <div id="dlg-name" class="dlg-tab"></div>
+          <p id="dlg-text"></p>
+          <span class="dlg-next">▼</span>
+        </div>
+        <button class="dlg-skip" data-action="skip" data-nofocus tabindex="-1">PULAR ▶▶</button>
+      </section>
+
+      <!-- BLITZ: escolha do suborno -->
+      <section id="scr-bribe" class="screen">
+        <img id="bribe-murilo" class="dlg-actor left" alt="">
+        <img id="bribe-matt" class="dlg-actor right noflip" alt="">
+        <div class="dlg-box bribe-box">
+          <div class="dlg-tab">COMO VOCÊ VAI CONVENCER O MATT?</div>
+          <nav class="bribe-opts">
+            <button data-action="bribe" data-kind="burger" id="bribe-burger">🍔 OFERECER HAMBÚRGUER</button>
+            <button data-action="bribe" data-kind="money">💰 OFERECER DINHEIRO</button>
+            <button data-action="bribe" data-kind="kiss">💋 OFERECER UM BEIJO</button>
+          </nav>
+          <p class="bribe-hint" id="bribe-hint"></p>
+        </div>
+      </section>
+
+      <!-- BLITZ: preso -->
+      <section id="scr-busted" class="screen panel">
+        <h2 class="busted-title">PRESO!</h2>
+        <img id="busted-matt" class="portrait busted-portrait" alt="">
+        <div class="result-msg res-wrap" id="busted-msg"></div>
+        <nav class="menu">
+          <button data-action="restart">REINICIAR CORRIDA</button>
+          <button data-action="campaign">CAMPEONATO</button>
+        </nav>
+      </section>
+
+      <!-- OPÇÕES -->
+      <section id="scr-options" class="screen panel">
+        <h2>OPÇÕES</h2>
+        <nav class="menu">
+          <button data-action="toggle-music" id="btn-music">MÚSICA: LIGADA</button>
+          <button data-action="toggle-audio" id="btn-audio">EFEITOS SONOROS: LIGADOS</button>
+          <button data-action="toggle-touch" id="btn-touch">CONTROLES NA TELA: AUTO</button>
+          <button data-action="admin" id="btn-admin">⌨️ CONSOLE ADM</button>
+          <button data-action="erase" id="btn-erase">APAGAR PROGRESSO</button>
+          <button data-action="back">VOLTAR</button>
+        </nav>
+        <p class="msg" id="opt-msg"></p>
+      </section>
+
+      <!-- CONSOLE ADM (senha): trapaças para testar o jogo -->
+      <section id="scr-admin" class="screen panel">
+        <div class="adm-term">
+          <div class="adm-bar"><span>●</span><span>●</span><span>●</span><b>C:\MURILO\ADM&gt; cmd.exe</b></div>
+          <div id="adm-out" class="adm-out"></div>
+          <form id="adm-form" class="adm-line" autocomplete="off"><span id="adm-prompt">SENHA&gt;</span><input id="adm-input" type="password" spellcheck="false" autocomplete="off" data-nofocus></form>
+        </div>
+        <nav class="menu row"><button data-action="admin-back">VOLTAR</button></nav>
+      </section>
+
+      <!-- CRÉDITOS -->
+      <!-- RECOMPENSA DE PLATINA: escolha da noiva -->
+      <section id="scr-brides" class="screen panel">
+        <h2>💍 QUEM VAI CONQUISTAR O MURILO?</h2>
+        <p class="bride-sub">Só uma pode ter o coração (e o banco do carona do Chevette). Cada uma dá um bônus diferente nas corridas.</p>
+        <div id="bride-cards" class="bride-cards"></div>
+        <nav class="menu"><button data-action="brides-back">PENSAR MAIS UM POUCO</button></nav>
+      </section>
+
+      <!-- SALA DE TROFÉUS: mural com as conquistas -->
+      <section id="scr-trophies" class="screen panel">
+        <h2>🏆 SALA DE TROFÉUS</h2>
+        <div class="troph-head">
+          <span id="troph-count"></span>
+          <span class="troph-track"><i id="troph-bar"></i></span>
+        </div>
+        <div id="troph-reward"></div>
+        <div id="troph-wall" class="troph-wall"></div>
+        <nav class="menu">
+          <button data-action="back">VOLTAR</button>
+        </nav>
+      </section>
+
+      <section id="scr-credits" class="screen panel">
+        <h2>CRÉDITOS</h2>
+        <div class="credits">
+          <p class="gold">UMA HOMENAGEM AO MURILO<br>E AOS AMIGOS DO DISCORD</p>
+          <p>PILOTOS DO CAMPEONATO</p>
+          <p class="dim">CHARA · DG · ANGOLANO · <span class="boss-name">FRANCISCO</span></p>
+          <p>PARTICIPAÇÃO ESPECIAL</p>
+          <p class="dim">ALEK · MATT · CLARA</p>
+          <p>CRIADO POR</p>
+          <p class="dim"><span class="boss-name">FRANCISCO</span></p>
+          <p class="gold small">PARA A GALERA DO DISCORD: ESSE JOGO É DE VOCÊS 💜</p>
+          <p class="dim small">FEITO COM HTML5 CANVAS · SPRITES E SONS ORIGINAIS</p>
+        </div>
+        <nav class="menu">
+          <button data-action="replay-final" id="btn-replay" hidden>🏆 REVER A GRANDE FINAL</button>
+          <button data-action="back">VOLTAR</button>
+        </nav>
+      </section>
+
+      <!-- PAUSA -->
+      <section id="scr-pause" class="screen panel">
+        <h2>PAUSA</h2>
+        <nav class="menu">
+          <button data-action="resume">CONTINUAR</button>
+          <button data-action="restart">REINICIAR CORRIDA</button>
+          <button data-action="campaign">CAMPEONATO</button>
+          <button data-action="menu">MENU PRINCIPAL</button>
+        </nav>
+      </section>
+
+      <!-- FIM DE CORRIDA -->
+      <section id="scr-finish" class="screen panel">
+        <h2 id="fin-title">CORRIDA CONCLUÍDA!</h2>
+        <div id="fin-stats" class="credits"></div>
+        <nav class="menu">
+          <button data-action="next" id="btn-next">PRÓXIMA CORRIDA ▶</button>
+          <button data-action="restart" id="btn-retry">CORRER DE NOVO</button>
+          <button data-action="campaign">CAMPEONATO</button>
+        </nav>
+      </section>
+
+      <!-- FINAL DO CAMPEONATO -->
+      <section id="scr-ending" class="screen panel">
+        <div id="end-portraits" class="end-portraits"></div>
+        <h2 class="end-title">UM SONHO REALIZADO.<br>UMA AMIZADE PARA SEMPRE.</h2>
+        <p class="sub">PARA O MURILO E TODA A GALERA DO DISCORD 💜</p>
+        <p class="sub">MURILO CONQUISTOU O CHEVETTE!</p>
+        <nav class="menu">
+          <button data-action="menu">MENU PRINCIPAL</button>
+          <button data-action="replay-final">🏆 REVER A GRANDE FINAL</button>
+          <button data-action="campaign">CAMPEONATO</button>
+        </nav>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- Celular em pé: pede para girar (o jogo é deitado) -->
+  <div id="rotate"><div class="rot-phone"></div><p>GIRE O CELULAR</p><small>o jogo é na horizontal</small></div>
+
+  <!-- Controles na tela (touch): ficam nas laterais da tela, fora da área do jogo quando há espaço -->
+  <div id="touch">
+    <button class="tbtn t-left"  data-key="left">◀</button>
+    <button class="tbtn t-right" data-key="right">▶</button>
+    <button class="tbtn t-brake" data-key="down">FREIO</button>
+    <button class="tbtn t-gas"   data-key="up">ACEL</button>
+    <button class="tbtn t-nitro" data-key="nitro">N2O</button>
+    <button class="tbtn t-item" data-key="item">ITEM</button>
+    <button class="tbtn t-pause" data-key="pause">II</button>
+  </div>
+
+  <!-- Scripts clássicos (sem módulos) para rodar direto via file:// -->
+  <script src="js/util.js"></script>
+  <script src="js/pixelfont.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/hudfx.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/racers.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/economy.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/brides.js"></script>
+  <script src="js/cutscene.js"></script>
+  <script src="js/police.js"></script>
+  <script src="js/clara.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/mobile.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/main.js"></script>
+  <!-- VERSAO CELULAR: controles na tela sempre ligados -->
+  <script>
+    if (settings.touch === 'auto') { settings.touch = 'on'; applySettingsUI(); }
+  </script>
+</body>
+</html>

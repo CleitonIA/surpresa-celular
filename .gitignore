@@ -1,0 +1,10 @@
+﻿# arquivos do sistema e do editor
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.claude/
+*.zip
+
+# anotações locais (não vão para o site)
+PROMPTS_CHATGPT.md
